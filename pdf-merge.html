@@ -252,7 +252,7 @@
 
         <div class="upload-area" id="uploadArea">
             <p>📄 Drop PDF files here or click to upload</p>
-            <p>Maximum 10 MB per file, 50 MB total combined</p>
+            <p>Maximum 50 MB per file, 200 MB total combined</p>
             <input type="file" id="fileInput" accept=".pdf" multiple>
         </div>
 
@@ -260,7 +260,7 @@
 
         <article id="controls">
             <div class="file-size-info">
-                <div>File size: <strong id="fileSizeText">0 MB / 50 MB</strong></div>
+                <div>File size: <strong id="fileSizeText">0 MB / 200 MB</strong></div>
                 <div class="file-size-bar">
                     <div id="fileSizeFill" class="file-size-fill" style="width: 0%"></div>
                 </div>
@@ -294,8 +294,8 @@
         const fileSizeText = document.getElementById('fileSizeText');
         const fileSizeFill = document.getElementById('fileSizeFill');
 
-        const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB per file
-        const MAX_TOTAL_SIZE = 50 * 1024 * 1024; // 50 MB total
+        const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50 MB per file
+        const MAX_TOTAL_SIZE = 200 * 1024 * 1024; // 200 MB total
 
         let pdfs = []; // Array of {file, arrayBuffer, thumbnail}
         let sortable = null;
@@ -337,13 +337,13 @@
 
             for (const file of pdfFiles) {
                 if (file.size > MAX_FILE_SIZE) {
-                    showStatus(`File "${file.name}" is too large (${(file.size / (1024 * 1024)).toFixed(1)} MB). Maximum 10 MB per file.`, true);
+                    showStatus(`File "${file.name}" is too large (${(file.size / (1024 * 1024)).toFixed(1)} MB). Maximum ${MAX_FILE_SIZE / (1024 * 1024)} MB per file.`, true);
                     continue;
                 }
 
                 const totalSize = pdfs.reduce((sum, p) => sum + p.file.size, 0) + file.size;
                 if (totalSize > MAX_TOTAL_SIZE) {
-                    showStatus(`Total size would exceed 50 MB limit`, true);
+                    showStatus(`Total size would exceed ${MAX_TOTAL_SIZE / (1024 * 1024)} MB limit`, true);
                     break;
                 }
 
@@ -445,7 +445,7 @@
             const totalSize = pdfs.reduce((sum, p) => sum + p.file.size, 0);
             const percent = (totalSize / MAX_TOTAL_SIZE) * 100;
 
-            fileSizeText.textContent = `${(totalSize / (1024 * 1024)).toFixed(1)} MB / 50 MB`;
+            fileSizeText.textContent = `${(totalSize / (1024 * 1024)).toFixed(1)} MB / ${MAX_TOTAL_SIZE / (1024 * 1024)} MB`;
             fileSizeFill.style.width = percent + '%';
 
             fileSizeFill.className = 'file-size-fill';
